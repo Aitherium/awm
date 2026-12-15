@@ -12,6 +12,7 @@ pip install awm
 
 ## In Claude Code
 
+- mcp: `awm mcp` (awsh)
 - mcp: `awm mcp`
 - hook: `awm recall --claude-hook` (on SessionStart)
 
