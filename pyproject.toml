@@ -8,7 +8,7 @@ version = "0.6.4"
 description = "A portable, scoped agent memory — hierarchical tenant:user:project scopes where a write lands at exactly one scope, a read includes ancestors by distance, and siblings never leak."
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "Apache-2.0" }
+license = { text = "LicenseRef-MITNC-1.0" }
 # stdlib only (sqlite3, json). An agent's memory is the last thing that should
 # need a network or a service to be usable off-fleet.
 dependencies = []
