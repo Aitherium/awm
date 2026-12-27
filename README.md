@@ -352,7 +352,7 @@ v1, so one `awm recall` from a newer install broke every other tool sharing
 
 ## Licence
 
-Apache-2.0.
+MIT + NO CLAUDE License (MITNC-1.0) (`LicenseRef-MITNC-1.0`). See `LICENSE`.
 
 <!-- aither-ecosystem:start GENERATED from the ecosystem registry. Edits here are overwritten; change the registry instead. -->
 
