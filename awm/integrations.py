@@ -128,10 +128,29 @@ def record_bundle(project: str, digest: str, public_key: str = "",
     if public_key:
         entry["public_key"] = public_key
     cfg_path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = cfg_path.with_suffix(".tmp")
+    tmp = cfg_path.with_name(f"{cfg_path.name}.{os.getpid()}.tmp")
     tmp.write_text(json.dumps(cfg, indent=2, sort_keys=True), encoding="utf-8")
     tmp.replace(cfg_path)
     return cfg_path
+
+
+# ── awbrain ───────────────────────────────────────────────────────────────────
+
+def brain_evidence_lookup(claim_text: str, brain_dir: Path) -> Optional[Dict[str, object]]:
+    """Cross-check a memory claim against an ``awbrain`` wiki's evidence ledger.
+
+    Returns ``None`` when ``awbrain`` is not installed or ``brain_dir`` holds no
+    harvested brain (could-not-judge, never a fake miss). Otherwise returns
+    ``awbrain.verify(claim_text, brain_dir)``.
+    """
+    try:
+        from awbrain import verify as _brain_verify  # type: ignore[import-not-found]
+    except ImportError:
+        return None
+    root = Path(brain_dir)
+    if not (root / "manifest.json").is_file() and not (root / "connectors").is_dir():
+        return None
+    return _brain_verify(claim_text, root)
 
 
 # ── awrecover ─────────────────────────────────────────────────────────────────
@@ -158,6 +177,9 @@ def backup_db(db: Path, store: Path, label: str) -> Dict[str, object]:
     import sqlite3
     import tempfile
 
+    db = Path(db)
+    if not db.is_file():
+        raise FileNotFoundError(f"memory db does not exist: {db}")
     awrecover = _awrecover()
     with tempfile.TemporaryDirectory() as td:
         stage = Path(td) / "awm"
@@ -255,7 +277,7 @@ def restore_db(store: Path, label: str, db: Path) -> Dict[str, object]:
             raise RecoverUnavailableError(f"snapshot {label!r} holds no memory.db")
         db.parent.mkdir(parents=True, exist_ok=True)
         kept = _keep_previous(db)
-        tmp = db.with_name(db.name + ".restoring")
+        tmp = db.with_name(f"{db.name}.{os.getpid()}.restoring")
         shutil.copy2(restored, tmp)
         for suf in _SIDECARS:
             db.with_name(db.name + suf).unlink(missing_ok=True)

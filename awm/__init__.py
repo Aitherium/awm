@@ -34,10 +34,15 @@ from __future__ import annotations
 from .scope import (
     ANCESTOR_DECAY,
     PLATFORM,
+    USER_PREFIX_AGENT,
+    USER_PREFIX_WORKSPACE,
     WILDCARD,
     Scope,
     ScopeError,
+    agent_user,
+    reserved_subject,
     visible_scopes,
+    workspace_user,
 )
 from .entities import Entity, Resolution, normalize
 from .pending import KIND_AMBIGUOUS, AboutResult, EntityRecall, PendingUpdate
@@ -98,6 +103,8 @@ __all__ = [
     "state_digest",
     "PLATFORM",
     "SCHEMA_VERSION",
+    "USER_PREFIX_AGENT",
+    "USER_PREFIX_WORKSPACE",
     "Decision",
     "Entity",
     "HistoryEntry",
@@ -111,7 +118,10 @@ __all__ = [
     "ScopeError",
     "SlotReconciler",
     "WILDCARD",
+    "agent_user",
     "normalize",
     "probe_schema",
+    "reserved_subject",
     "visible_scopes",
+    "workspace_user",
 ]
