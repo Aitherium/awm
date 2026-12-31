@@ -65,9 +65,16 @@ def _awrise() -> str:
     return exe
 
 
-def _call(exe: str, args: list[str]) -> subprocess.CompletedProcess:
-    return subprocess.run([exe, *args], capture_output=True, text=True,
-                          encoding="utf-8", errors="replace", check=False)
+def _call(exe: str, args: list[str], *, timeout: float = 30.0) -> subprocess.CompletedProcess:
+    try:
+        return subprocess.run([exe, *args], capture_output=True, text=True,
+                              encoding="utf-8", errors="replace", check=False,
+                              timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return subprocess.CompletedProcess(
+            [exe, *args], returncode=124, stdout="",
+            stderr=f"awrise timed out after {timeout:.0f}s",
+        )
 
 
 def _jobs(exe: str) -> dict | None:

@@ -79,6 +79,18 @@ class Scope:
             raise ScopeError(
                 f"project={self.project!r} under a wildcard user is ambiguous — "
                 f"name the user, or widen the project to {WILDCARD!r}")
+        if self.tenant == WILDCARD:
+            raise ScopeError(
+                f"wildcard tenant {WILDCARD!r} is forbidden — use "
+                f"{PLATFORM}{SEP}{WILDCARD}{SEP}{WILDCARD} for platform-wide memory")
+        if self.tenant == PLATFORM and (self.user != WILDCARD or self.project != WILDCARD):
+            raise ScopeError(
+                f"{PLATFORM!r} is the reserved everyone sentinel and cannot be narrowed "
+                f"(must be {PLATFORM}{SEP}{WILDCARD}{SEP}{WILDCARD})")
+        if self.user in (USER_PREFIX_WORKSPACE, USER_PREFIX_AGENT):
+            raise ScopeError(
+                f"user={self.user!r} carries a reserved prefix with no id — "
+                f"name the workspace or agent")
 
     def __str__(self) -> str:
         return SEP.join((self.tenant, self.user, self.project))
@@ -212,13 +224,13 @@ WORKSPACE_ID_CANON_PREFIX = "ws_"
 def workspace_user(workspace_id: str) -> str:
     """The reserved user segment owning workspace-wide memories for `workspace_id`.
 
-    ``ws_acme`` and ``acme`` both become ``ws-acme``: the SAME owner, one spelling.
-    An empty id returns ``ws-`` which :class:`Scope` rejects -- callers must carry
-    a real workspace rather than silently owning the root.
+    ``ws-acme``, ``ws_acme`` and ``acme`` all become ``ws-acme``: the SAME owner,
+    one spelling. An empty id returns ``ws-`` which :class:`Scope` rejects --
+    callers must carry a real workspace rather than silently owning the root.
     """
     raw = str(workspace_id or "").strip().lower()
-    if raw.startswith("ws_"):
-        raw = raw[len("ws_"):]
+    if raw.startswith(USER_PREFIX_WORKSPACE):
+        raw = raw[len(USER_PREFIX_WORKSPACE):]
     elif raw.startswith(WORKSPACE_ID_CANON_PREFIX):
         raw = raw[len(WORKSPACE_ID_CANON_PREFIX):]
     return USER_PREFIX_WORKSPACE + raw
